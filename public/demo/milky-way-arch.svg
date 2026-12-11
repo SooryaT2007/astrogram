@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 720" fill="none">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#020617"/>
+      <stop offset="60%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="mw" x1="0.2" y1="1" x2="0.8" y2="0">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.72"/>
+      <stop offset="35%" stop-color="#ec4899" stop-opacity="0.45"/>
+      <stop offset="68%" stop-color="#8b5cf6" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.2"/>
+    </linearGradient>
+    <filter id="mwBlur" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+  </defs>
+  <rect width="900" height="720" fill="url(#night)"/>
+  <path d="M180 620 C280 420, 410 260, 620 40 L760 80 C550 320, 430 480, 340 640Z" fill="url(#mw)" filter="url(#mwBlur)"/>
+  <g fill="#fff">
+    <circle cx="100" cy="90" r="1.4"/>
+    <circle cx="240" cy="140" r="1.1"/>
+    <circle cx="480" cy="180" r="1.8"/>
+    <circle cx="530" cy="240" r="1.2"/>
+    <circle cx="620" cy="145" r="2"/>
+    <circle cx="790" cy="280" r="1.4"/>
+    <circle cx="340" cy="390" r="1.6"/>
+    <circle cx="190" cy="490" r="1.2"/>
+  </g>
+  <path d="M0 595 L160 540 L290 570 L460 515 L630 560 L770 510 L900 575 L900 720 L0 720Z" fill="#03050c"/>
+</svg>

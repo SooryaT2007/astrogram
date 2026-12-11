@@ -1,0 +1,98 @@
+import { NextResponse } from "next/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getCommentsForPost } from "@/lib/astrospace-data";
+import { isSupabaseConfigured } from "@/lib/env";
+
+export async function GET(
+  _request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const { id } = await context.params;
+  const comments = await getCommentsForPost(id);
+  return NextResponse.json({ comments });
+}
+
+export async function POST(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json(
+      { error: "Connect Supabase in .env.local to save live comments." },
+      { status: 503 }
+    );
+  }
+
+  const { id } = await context.params;
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return NextResponse.json({ error: "Database unavailable." }, { status: 500 });
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return NextResponse.json({ error: "Sign in to comment." }, { status: 401 });
+  }
+
+  let body: { text?: string };
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+
+  const text = body.text?.trim() ?? "";
+  if (!text || text.length > 800) {
+    return NextResponse.json(
+      { error: "Comment must be between 1 and 800 characters." },
+      { status: 400 }
+    );
+  }
+
+  const { data, error } = await supabase
+    .from("post_comments")
+    .insert({
+      post_id: id,
+      author_id: user.id,
+      body: text,
+    })
+    .select(
+      `
+      id,
+      post_id,
+      author_id,
+      body,
+      created_at,
+      author:profiles!post_comments_author_id_fkey (
+        id,
+        username,
+        full_name,
+        avatar_url,
+        role
+      )
+    `
+    )
+    .single();
+
+  if (error || !data) {
+    return NextResponse.json(
+      { error: error?.message ?? "Failed to post comment." },
+      { status: 400 }
+    );
+  }
+
+  const authorRecord = Array.isArray(data.author) ? data.author[0] : data.author;
+
+  return NextResponse.json(
+    {
+      comment: {
+        ...data,
+        author: authorRecord,
+      },
+    },
+    { status: 201 }
+  );
+}

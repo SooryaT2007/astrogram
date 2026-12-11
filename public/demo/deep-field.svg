@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 720" fill="none">
+  <defs>
+    <radialGradient id="df" cx="50%" cy="50%" r="75%">
+      <stop offset="0%" stop-color="#0c1026"/>
+      <stop offset="100%" stop-color="#020307"/>
+    </radialGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+  <rect width="900" height="720" fill="url(#df)"/>
+  <g transform="translate(260 240) rotate(24)">
+    <ellipse cx="0" cy="0" rx="56" ry="20" fill="#fbbf24" opacity="0.55" filter="url(#soft)"/>
+    <ellipse cx="0" cy="0" rx="28" ry="11" fill="#fef3c7" opacity="0.9"/>
+  </g>
+  <g transform="translate(610 420) rotate(-32)">
+    <ellipse cx="0" cy="0" rx="68" ry="24" fill="#38bdf8" opacity="0.45" filter="url(#soft)"/>
+    <ellipse cx="0" cy="0" rx="22" ry="10" fill="#e0f2fe" opacity="0.95"/>
+  </g>
+  <g transform="translate(460 190) rotate(68)">
+    <ellipse cx="0" cy="0" rx="34" ry="12" fill="#f472b6" opacity="0.55" filter="url(#soft)"/>
+    <ellipse cx="0" cy="0" rx="14" ry="6" fill="#fce7f3"/>
+  </g>
+  <circle cx="450" cy="360" r="4" fill="#fff"/>
+  <path d="M450 322 L450 398 M412 360 L488 360" stroke="#bae6fd" stroke-width="1.5" opacity="0.7"/>
+  <circle cx="170" cy="490" r="8" fill="#fb923c" opacity="0.8"/>
+  <circle cx="755" cy="180" r="6" fill="#a855f7" opacity="0.85"/>
+  <circle cx="320" cy="575" r="5" fill="#22d3ee" opacity="0.85"/>
+</svg>
