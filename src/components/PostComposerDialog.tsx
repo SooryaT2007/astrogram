@@ -215,7 +215,7 @@ export function PostComposerDialog({
                 onClick={() => setCategory(item)}
                 className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
                   category === item
-                    ? "bg-gradient-to-r from-cyan-400 to-violet-500 text-slate-950"
+                    ? "bg-white text-black"
                     : "border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
                 }`}
               >
@@ -321,7 +321,7 @@ export function PostComposerDialog({
               id="post-bortle"
               value={bortleClass}
               onChange={(e) => setBortleClass(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-[#0d1429] px-3 py-2 text-xs text-white focus:border-cyan-400/60 focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-[#09090b] px-3 py-2 text-xs text-white focus:border-cyan-400/60 focus:outline-none"
             >
               <option value="">Not specified</option>
               {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((b) => (
@@ -366,7 +366,7 @@ export function PostComposerDialog({
         <button
           type="submit"
           disabled={submitting}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_8px_30px_rgba(34,211,238,0.28)] transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-white via-cyan-100 to-cyan-300 px-5 py-3 text-sm font-bold text-black shadow-[0_8px_30px_rgba(255,255,255,0.16)] transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
         >
           {submitting ? (
             <Loader2 className="h-4 w-4 animate-spin" />

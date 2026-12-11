@@ -131,9 +131,9 @@ export function ProfileView({
   if (!profile) {
     return (
       <div className="space-y-4 px-3 pt-4">
-        <section className="relative overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-b from-[#111936]/90 via-[#0b1024]/95 to-[#060914] p-6 text-center shadow-[0_20px_60px_rgba(34,211,238,0.12)]">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-tr from-cyan-400 via-violet-500 to-fuchsia-500 p-[1.5px] shadow-[0_0_32px_rgba(139,92,246,0.4)]">
-            <div className="flex h-full w-full items-center justify-center rounded-[22px] bg-[#080d1d]">
+        <section className="relative overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-b from-[#0d0d10] via-[#070709] to-black p-6 text-center shadow-[0_20px_60px_rgba(0,0,0,0.85)]">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-tr from-white via-cyan-300 to-zinc-600 p-[1.5px] shadow-[0_0_32px_rgba(255,255,255,0.12)]">
+            <div className="flex h-full w-full items-center justify-center rounded-[22px] bg-black">
               <Sparkles className="h-7 w-7 text-cyan-300" />
             </div>
           </div>
@@ -161,7 +161,7 @@ export function ProfileView({
         </section>
 
         {/* Live Environment Readiness Status */}
-        <section className="rounded-3xl border border-white/10 bg-[#0b1123]/80 p-4">
+        <section className="rounded-3xl border border-white/10 bg-[#09090b]/90 p-4">
           <h2 className="font-display text-sm font-semibold text-white">
             Backend Connection Status
           </h2>
@@ -225,18 +225,18 @@ export function ProfileView({
   return (
     <div className="space-y-4 px-3 pt-4">
       {/* Profile Hero Header */}
-      <section className="relative overflow-hidden rounded-3xl border border-white/12 bg-gradient-to-br from-[#111936]/95 via-[#0c1126]/95 to-[#080c1a] p-5">
+      <section className="relative overflow-hidden rounded-3xl border border-white/12 bg-gradient-to-br from-[#0e0e12] via-[#08080b] to-black p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3.5">
-            <div className="h-16 w-16 shrink-0 rounded-full bg-gradient-to-tr from-cyan-400 via-violet-500 to-fuchsia-500 p-[2px]">
+            <div className="h-16 w-16 shrink-0 rounded-full bg-gradient-to-tr from-white via-cyan-300 to-zinc-600 p-[2px]">
               {profile.avatar_url ? (
                 <img
                   src={profile.avatar_url}
                   alt={profile.full_name ?? "Avatar"}
-                  className="h-full w-full rounded-full bg-[#070b18] object-cover"
+                  className="h-full w-full rounded-full bg-black object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center rounded-full bg-[#0a1024] text-lg font-bold text-cyan-200">
+                <div className="flex h-full w-full items-center justify-center rounded-full bg-zinc-900 text-lg font-bold text-white">
                   {(profile.full_name ?? "A").slice(0, 1).toUpperCase()}
                 </div>
               )}
@@ -304,7 +304,7 @@ export function ProfileView({
       </section>
 
       {/* Profile Sub-Navigation */}
-      <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/10 bg-[#0b1123]/80 p-1">
+      <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/10 bg-[#09090b]/90 p-1">
         <button
           type="button"
           onClick={() => setSection("settings")}
@@ -347,7 +347,7 @@ export function ProfileView({
       {section === "settings" && (
         <form
           onSubmit={handleSaveSettings}
-          className="space-y-4 rounded-3xl border border-white/10 bg-[#0b1123]/80 p-4"
+          className="space-y-4 rounded-3xl border border-white/10 bg-[#09090b]/90 p-4"
         >
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -449,7 +449,7 @@ export function ProfileView({
                 id="profile-bortle"
                 value={bortleClass}
                 onChange={(e) => setBortleClass(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-[#0d1429] px-3 py-2 text-xs text-white focus:border-cyan-400/60 focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-[#09090b] px-3 py-2 text-xs text-white focus:border-cyan-400/60 focus:outline-none"
               >
                 <option value="">Select</option>
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((b) => (
@@ -549,7 +549,7 @@ export function ProfileView({
           <button
             type="submit"
             disabled={saving}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 to-violet-500 px-5 py-3 text-sm font-bold text-slate-950 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-white to-cyan-200 px-5 py-3 text-sm font-bold text-black transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -564,7 +564,7 @@ export function ProfileView({
       {section === "posts" && (
         <div className="space-y-4">
           {myPosts.length === 0 ? (
-            <div className="rounded-3xl border border-white/10 bg-[#0b1123]/70 px-6 py-10 text-center text-xs text-slate-400">
+            <div className="rounded-3xl border border-white/10 bg-[#09090b]/80 px-6 py-10 text-center text-xs text-slate-400">
               You haven&apos;t uploaded any cosmic captures yet. Head to the Community tab to share your first shot!
             </div>
           ) : (
@@ -588,7 +588,7 @@ export function ProfileView({
       {section === "saved" && (
         <div className="space-y-4">
           {savedPosts.length === 0 ? (
-            <div className="rounded-3xl border border-white/10 bg-[#0b1123]/70 px-6 py-10 text-center text-xs text-slate-400">
+            <div className="rounded-3xl border border-white/10 bg-[#09090b]/80 px-6 py-10 text-center text-xs text-slate-400">
               Bookmark captures from Community or Trending to save them to your star chart.
             </div>
           ) : (

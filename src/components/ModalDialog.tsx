@@ -86,7 +86,7 @@ export function ModalDialog({
       className="p-0"
     >
       <div
-        className={`${maxWidthClass} flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#090f22]/95 text-slate-100 shadow-[0_24px_80px_rgba(6,182,212,0.18)] backdrop-blur-2xl`}
+        className={`${maxWidthClass} flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#09090b]/95 text-slate-100 shadow-[0_24px_80px_rgba(0,0,0,0.92)] backdrop-blur-2xl`}
       >
         <div className="flex items-start justify-between gap-3 border-b border-white/10 px-5 py-4">
           <div>

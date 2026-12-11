@@ -89,8 +89,8 @@ export function PostCard({
       id={`post-${post.id}`}
       className={`group overflow-hidden rounded-3xl border backdrop-blur-xl transition-colors ${
         isAdminPost
-          ? "border-cyan-400/25 bg-gradient-to-b from-[#0d1730]/85 to-[#080d1e]/90 shadow-[0_12px_40px_rgba(34,211,238,0.08)]"
-          : "border-white/10 bg-[#0b1123]/80"
+          ? "border-cyan-400/25 bg-gradient-to-b from-[#0b0d10]/95 to-black/95 shadow-[0_12px_40px_rgba(34,211,238,0.06)]"
+          : "border-white/10 bg-[#09090b]/90"
       }`}
     >
       {/* Card Header */}
@@ -99,7 +99,7 @@ export function PostCard({
           <div
             className={`relative h-10 w-10 shrink-0 rounded-full p-[1.5px] ${
               isAdminPost
-                ? "bg-gradient-to-tr from-cyan-400 via-violet-500 to-amber-300"
+                ? "bg-gradient-to-tr from-white via-cyan-400 to-amber-300"
                 : "bg-white/15"
             }`}
           >
@@ -107,10 +107,10 @@ export function PostCard({
               <img
                 src={post.author.avatar_url}
                 alt={post.author.full_name ?? "Explorer"}
-                className="h-full w-full rounded-full bg-[#070b18] object-cover"
+                className="h-full w-full rounded-full bg-black object-cover"
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center rounded-full bg-[#0c1328] text-xs font-bold text-cyan-200">
+              <div className="flex h-full w-full items-center justify-center rounded-full bg-zinc-900 text-xs font-bold text-zinc-200">
                 {(post.author.full_name ?? "A").slice(0, 1).toUpperCase()}
               </div>
             )}
@@ -172,7 +172,7 @@ export function PostCard({
 
       {/* Media Frame */}
       {post.media_url && (
-        <div className="relative mx-3 overflow-hidden rounded-2xl border border-white/10 bg-[#03050c]">
+        <div className="relative mx-3 overflow-hidden rounded-2xl border border-white/10 bg-black">
           {post.media_type === "video" ? (
             <video
               src={post.media_url}
@@ -201,14 +201,14 @@ export function PostCard({
           {(post.target_object || post.bortle_class) && (
             <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 flex flex-wrap items-center justify-between gap-2">
               {post.target_object ? (
-                <span className="font-mono-tech rounded-full border border-white/15 bg-[#04060d]/75 px-2.5 py-1 text-[10px] font-medium text-cyan-200 backdrop-blur-md">
+                <span className="font-mono-tech rounded-full border border-white/15 bg-black/80 px-2.5 py-1 text-[10px] font-medium text-cyan-200 backdrop-blur-md">
                   {post.target_object}
                 </span>
               ) : (
                 <span />
               )}
               {post.bortle_class && (
-                <span className="font-mono-tech rounded-full border border-violet-400/25 bg-[#04060d]/75 px-2.5 py-1 text-[10px] font-medium text-violet-200 backdrop-blur-md">
+                <span className="font-mono-tech rounded-full border border-white/15 bg-black/80 px-2.5 py-1 text-[10px] font-medium text-zinc-200 backdrop-blur-md">
                   Bortle {post.bortle_class}
                 </span>
               )}
@@ -235,13 +235,13 @@ export function PostCard({
             onClick={() => onLike(post.id)}
             className={`flex min-h-10 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition active:scale-95 ${
               post.viewer_has_liked
-                ? "bg-fuchsia-500/15 text-fuchsia-300"
+                ? "bg-amber-400/15 text-amber-300"
                 : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
             }`}
           >
             <Sparkles
               className={`h-4 w-4 ${
-                post.viewer_has_liked ? "fill-fuchsia-400 text-fuchsia-300" : ""
+                post.viewer_has_liked ? "fill-amber-300 text-amber-300" : ""
               }`}
             />
             <span>{post.likes_count}</span>

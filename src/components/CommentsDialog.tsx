@@ -137,7 +137,7 @@ export function CommentsDialog({
                     className="h-8 w-8 shrink-0 rounded-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-500/25 text-xs font-bold text-violet-200">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-zinc-200">
                     {(comment.author.full_name ?? "E").slice(0, 1)}
                   </div>
                 )}
@@ -193,7 +193,7 @@ export function CommentsDialog({
               type="submit"
               disabled={submitting || !text.trim()}
               aria-label="Send comment"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-r from-cyan-400 to-violet-500 text-slate-950 transition hover:brightness-110 active:scale-95 disabled:opacity-50"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-black transition hover:bg-zinc-200 active:scale-95 disabled:opacity-50"
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

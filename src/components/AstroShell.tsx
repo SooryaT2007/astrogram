@@ -42,13 +42,13 @@ export function AstroShell({
   const pathname = usePathname();
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col border-x border-white/[0.06] bg-[#04060d]/70 shadow-[0_0_90px_rgba(56,189,248,0.08)] backdrop-blur-sm">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col border-x border-white/[0.08] bg-black/75 shadow-[0_0_90px_rgba(255,255,255,0.04)] backdrop-blur-sm">
       {/* Top Cosmic Glass Header */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#050814]/82 px-4 py-3 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-black/88 px-4 py-3 backdrop-blur-xl">
         <div className="flex items-center justify-between gap-3">
           <Link href="/" className="group flex items-center gap-2.5">
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 via-violet-500 to-fuchsia-500 p-[1px] shadow-[0_0_24px_rgba(34,211,238,0.3)]">
-              <div className="flex h-full w-full items-center justify-center rounded-[11px] bg-[#070b18]">
+            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-white via-cyan-300 to-zinc-600 p-[1px] shadow-[0_0_24px_rgba(255,255,255,0.12)]">
+              <div className="flex h-full w-full items-center justify-center rounded-[11px] bg-black">
                 <Sparkles className="h-4 w-4 text-cyan-300 transition-transform duration-300 group-hover:rotate-12" />
               </div>
             </div>
@@ -56,7 +56,7 @@ export function AstroShell({
               <span className="font-display block text-base font-bold tracking-tight text-white">
                 ASTROSPACE
               </span>
-              <span className="font-mono-tech block text-[10px] tracking-[0.18em] text-cyan-300/80 uppercase">
+              <span className="font-mono-tech block text-[10px] tracking-[0.18em] text-zinc-400 uppercase">
                 Deep Sky Network
               </span>
             </div>
@@ -83,7 +83,7 @@ export function AstroShell({
                     className="h-6 w-6 rounded-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-500/30 text-[11px] font-bold text-violet-200">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-[11px] font-bold text-white">
                     {(profile.full_name ?? "A").slice(0, 1).toUpperCase()}
                   </div>
                 )}
@@ -94,7 +94,7 @@ export function AstroShell({
             ) : (
               <Link
                 href="/profile"
-                className="rounded-full bg-gradient-to-r from-cyan-400 to-violet-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 shadow-[0_0_20px_rgba(34,211,238,0.3)] transition hover:brightness-110 active:scale-95"
+                className="rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-black shadow-[0_0_20px_rgba(255,255,255,0.18)] transition hover:bg-zinc-200 active:scale-95"
               >
                 Sign In
               </Link>
@@ -109,7 +109,7 @@ export function AstroShell({
       {/* Sticky Bottom 3-Tab Navigation Dock */}
       <nav
         aria-label="Primary navigation"
-        className="pb-safe fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-t border-white/[0.08] bg-[#050814]/88 px-3 pt-2 backdrop-blur-2xl"
+        className="pb-safe fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-t border-white/[0.08] bg-black/90 px-3 pt-2 backdrop-blur-2xl"
       >
         <div className="grid grid-cols-3 gap-1.5">
           {NAV_ITEMS.map((item) => {
@@ -121,19 +121,19 @@ export function AstroShell({
                 href={item.href}
                 className={`relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-1.5 text-[11px] font-medium transition-all active:scale-95 ${
                   active
-                    ? "bg-gradient-to-b from-cyan-400/18 to-violet-500/16 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]"
-                    : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-200"
+                    ? "bg-white/[0.08] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
+                    : "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-200"
                 }`}
               >
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="absolute top-0 h-0.5 w-8 rounded-full bg-gradient-to-r from-cyan-400 to-violet-400"
+                    className="absolute top-0 h-0.5 w-8 rounded-full bg-gradient-to-r from-white to-cyan-300"
                   />
                 )}
                 <Icon
                   className={`h-5 w-5 transition-transform ${
-                    active ? "scale-105 text-cyan-300" : "text-slate-400"
+                    active ? "scale-105 text-white" : "text-zinc-500"
                   }`}
                 />
                 <span>{item.label}</span>

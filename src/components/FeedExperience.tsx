@@ -124,7 +124,7 @@ export function FeedExperience({
     <div className="space-y-4 px-3 pt-4">
       {/* Tab Hero Banner */}
       {feedType === "trending" ? (
-        <section className="relative overflow-hidden rounded-3xl border border-cyan-400/25 bg-gradient-to-br from-[#101c3a] via-[#131136] to-[#0a0f22] p-4 shadow-[0_14px_40px_rgba(34,211,238,0.12)]">
+        <section className="relative overflow-hidden rounded-3xl border border-cyan-400/25 bg-gradient-to-br from-[#0c1015] via-[#070709] to-black p-4 shadow-[0_14px_40px_rgba(34,211,238,0.08)]">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-cyan-300 uppercase">
@@ -138,7 +138,7 @@ export function FeedExperience({
                 Curated by Astrospace Admins — live solar watches, JWST releases, and peak meteor events.
               </p>
             </div>
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400/20 to-violet-500/25 text-cyan-300">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.05] text-cyan-300">
               <Flame className="h-5 w-5" />
             </div>
           </div>
@@ -147,17 +147,17 @@ export function FeedExperience({
             <span className="font-mono-tech rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[10px] text-emerald-200">
               Kp Index: 6.7 Watch
             </span>
-            <span className="font-mono-tech rounded-full border border-violet-400/25 bg-violet-400/10 px-2.5 py-1 text-[10px] text-violet-200">
+            <span className="font-mono-tech rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[10px] text-zinc-200">
               Official Admin Feed
             </span>
           </div>
         </section>
       ) : (
-        <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#0e1630]/90 via-[#121029]/85 to-[#090d1c]/90 p-4">
+        <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#0c0c0f] via-[#070709] to-black p-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/30 bg-violet-500/10 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-violet-200 uppercase">
-                <Orbit className="h-3 w-3" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[10px] font-semibold tracking-wider text-zinc-200 uppercase">
+                <Orbit className="h-3 w-3 text-cyan-300" />
                 Community Sky Log
               </span>
               <h1 className="font-display mt-2 text-xl font-bold tracking-tight text-white">
@@ -170,7 +170,7 @@ export function FeedExperience({
             <button
               type="button"
               onClick={handleComposeClick}
-              className="flex h-11 shrink-0 items-center gap-1.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-violet-500 px-3.5 text-xs font-bold text-slate-950 shadow-[0_6px_24px_rgba(34,211,238,0.28)] transition hover:brightness-110 active:scale-95"
+              className="flex h-11 shrink-0 items-center gap-1.5 rounded-2xl bg-gradient-to-r from-white to-cyan-200 px-3.5 text-xs font-bold text-black shadow-[0_6px_24px_rgba(255,255,255,0.16)] transition hover:brightness-110 active:scale-95"
             >
               <Plus className="h-4 w-4" />
               <span>Post</span>
@@ -202,7 +202,7 @@ export function FeedExperience({
 
       {/* Feed Cards */}
       {filteredPosts.length === 0 ? (
-        <div className="rounded-3xl border border-white/10 bg-[#0b1123]/70 px-6 py-12 text-center">
+        <div className="rounded-3xl border border-white/10 bg-[#09090b]/80 px-6 py-12 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 text-cyan-300">
             <Telescope className="h-6 w-6" />
           </div>
@@ -218,7 +218,7 @@ export function FeedExperience({
             <button
               type="button"
               onClick={handleComposeClick}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-violet-500 px-4 py-2.5 text-xs font-bold text-slate-950"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-white to-cyan-200 px-4 py-2.5 text-xs font-bold text-black"
             >
               <Sparkles className="h-4 w-4" />
               Upload Capture
@@ -254,7 +254,7 @@ export function FeedExperience({
                 ? "Publish admin dispatch"
                 : "Upload new capture"
             }
-            className="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-tr from-cyan-400 via-sky-400 to-violet-500 text-slate-950 shadow-[0_12px_36px_rgba(34,211,238,0.42)] ring-2 ring-white/25 transition hover:scale-105 active:scale-95"
+            className="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-tr from-white via-cyan-100 to-cyan-300 text-black shadow-[0_12px_36px_rgba(255,255,255,0.22)] ring-2 ring-white/25 transition hover:scale-105 active:scale-95"
           >
             {feedType === "trending" ? (
               <ShieldCheck className="h-6 w-6" />
