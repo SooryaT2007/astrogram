@@ -120,34 +120,7 @@ export async function getFeedPosts(options: {
 
   let query = supabase
     .from("posts")
-    .select(
-      `
-      id,
-      author_id,
-      feed_type,
-      title,
-      caption,
-      category,
-      target_object,
-      equipment,
-      bortle_class,
-      media_url,
-      media_key,
-      media_type,
-      likes_count,
-      comments_count,
-      is_pinned,
-      created_at,
-      author:profiles (
-        id,
-        username,
-        full_name,
-        avatar_url,
-        role,
-        telescope
-      )
-    `
-    )
+    .select("*")
     .order("is_pinned", { ascending: false })
     .order("created_at", { ascending: false })
     .limit(40);
@@ -177,6 +150,20 @@ export async function getFeedPosts(options: {
   }
 
   const postIds = rows.map((row) => row.id);
+  const authorIds = Array.from(new Set(rows.map((row) => row.author_id)));
+
+  const { data: profiles } =
+    authorIds.length > 0
+      ? await supabase
+          .from("profiles")
+          .select("id, username, full_name, avatar_url, role, telescope")
+          .in("id", authorIds)
+      : { data: [] };
+
+  const profileMap = new Map(
+    (profiles ?? []).map((profile) => [profile.id, profile])
+  );
+
   let likedSet = new Set<string>();
   let bookmarkedSet = new Set<string>();
 
@@ -199,7 +186,7 @@ export async function getFeedPosts(options: {
   }
 
   return rows.map((row) => {
-    const authorRecord = Array.isArray(row.author) ? row.author[0] : row.author;
+    const authorRecord = profileMap.get(row.author_id);
     return {
       ...row,
       author: authorRecord ?? {
@@ -226,30 +213,28 @@ export async function getCommentsForPost(postId: string): Promise<AstroComment[]
 
   const { data, error } = await supabase
     .from("post_comments")
-    .select(
-      `
-      id,
-      post_id,
-      author_id,
-      body,
-      created_at,
-      author:profiles (
-        id,
-        username,
-        full_name,
-        avatar_url,
-        role
-      )
-    `
-    )
+    .select("*")
     .eq("post_id", postId)
     .order("created_at", { ascending: true })
     .limit(100);
 
   if (error || !data) return [];
 
+  const authorIds = Array.from(new Set(data.map((row) => row.author_id)));
+  const { data: profiles } =
+    authorIds.length > 0
+      ? await supabase
+          .from("profiles")
+          .select("id, username, full_name, avatar_url, role")
+          .in("id", authorIds)
+      : { data: [] };
+
+  const profileMap = new Map(
+    (profiles ?? []).map((profile) => [profile.id, profile])
+  );
+
   return data.map((row) => {
-    const authorRecord = Array.isArray(row.author) ? row.author[0] : row.author;
+    const authorRecord = profileMap.get(row.author_id);
     return {
       ...row,
       author: authorRecord ?? {

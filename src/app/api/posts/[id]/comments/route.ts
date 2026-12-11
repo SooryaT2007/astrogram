@@ -53,7 +53,7 @@ export async function POST(
     );
   }
 
-  await ensureProfileExists(supabase, user);
+  const ensuredProfile = await ensureProfileExists(supabase, user);
 
   const { data, error } = await supabase
     .from("post_comments")
@@ -62,22 +62,7 @@ export async function POST(
       author_id: user.id,
       body: text,
     })
-    .select(
-      `
-      id,
-      post_id,
-      author_id,
-      body,
-      created_at,
-      author:profiles (
-        id,
-        username,
-        full_name,
-        avatar_url,
-        role
-      )
-    `
-    )
+    .select("*")
     .single();
 
   if (error || !data) {
@@ -87,7 +72,24 @@ export async function POST(
     );
   }
 
-  const authorRecord = Array.isArray(data.author) ? data.author[0] : data.author;
+  const authorRecord = ensuredProfile
+    ? {
+        id: ensuredProfile.id,
+        username: ensuredProfile.username,
+        full_name: ensuredProfile.full_name,
+        avatar_url: ensuredProfile.avatar_url,
+        role: ensuredProfile.role,
+      }
+    : {
+        id: user.id,
+        username: user.email?.split("@")[0] ?? "explorer",
+        full_name:
+          (user.user_metadata?.full_name as string | undefined) ??
+          "Cosmic Explorer",
+        avatar_url:
+          (user.user_metadata?.avatar_url as string | undefined) ?? null,
+        role: "member" as const,
+      };
 
   return NextResponse.json(
     {

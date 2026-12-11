@@ -112,34 +112,7 @@ export async function POST(request: Request) {
       media_key: payload.mediaKey || null,
       media_type: payload.mediaType || null,
     })
-    .select(
-      `
-      id,
-      author_id,
-      feed_type,
-      title,
-      caption,
-      category,
-      target_object,
-      equipment,
-      bortle_class,
-      media_url,
-      media_key,
-      media_type,
-      likes_count,
-      comments_count,
-      is_pinned,
-      created_at,
-      author:profiles (
-        id,
-        username,
-        full_name,
-        avatar_url,
-        role,
-        telescope
-      )
-    `
-    )
+    .select("*")
     .single();
 
   if (error || !created) {
@@ -149,9 +122,26 @@ export async function POST(request: Request) {
     );
   }
 
-  const authorRecord = Array.isArray(created.author)
-    ? created.author[0]
-    : created.author;
+  const authorRecord = ensuredProfile
+    ? {
+        id: ensuredProfile.id,
+        username: ensuredProfile.username,
+        full_name: ensuredProfile.full_name,
+        avatar_url: ensuredProfile.avatar_url,
+        role: ensuredProfile.role,
+        telescope: ensuredProfile.telescope,
+      }
+    : {
+        id: user.id,
+        username: user.email?.split("@")[0] ?? "explorer",
+        full_name:
+          (user.user_metadata?.full_name as string | undefined) ??
+          "Cosmic Explorer",
+        avatar_url:
+          (user.user_metadata?.avatar_url as string | undefined) ?? null,
+        role: "member" as const,
+        telescope: "",
+      };
 
   return NextResponse.json(
     {
