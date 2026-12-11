@@ -6,8 +6,6 @@ import {
   Bookmark,
   CheckCircle2,
   Compass,
-  Database,
-  HardDrive,
   Loader2,
   LogOut,
   Save,
@@ -25,7 +23,6 @@ interface ProfileViewProps {
   profile: AstroProfile | null;
   email: string | null;
   isConfigured: boolean;
-  isR2Ready: boolean;
   myPosts: AstroPost[];
   savedPosts: AstroPost[];
   authError?: string | null;
@@ -37,7 +34,6 @@ export function ProfileView({
   profile: initialProfile,
   email,
   isConfigured,
-  isR2Ready,
   myPosts: initialMyPosts,
   savedPosts: initialSavedPosts,
   authError,
@@ -127,7 +123,7 @@ export function ProfileView({
     }
   };
 
-  // Logged-out or Credential Setup View
+  // Logged-out View
   if (!profile) {
     return (
       <div className="space-y-4 px-3 pt-4">
@@ -142,7 +138,7 @@ export function ProfileView({
             Your Cosmic Passport
           </h1>
           <p className="mx-auto mt-2 max-w-xs text-xs leading-relaxed text-slate-300">
-            Sign in with Google to upload astrophotography to Cloudflare R2, customize your telescope rig, and sync saved sky targets.
+            Sign in with Google to upload astrophotography, customize your telescope rig, and sync saved sky targets.
           </p>
 
           {authError && (
@@ -157,65 +153,6 @@ export function ProfileView({
               nextPath="/profile"
               label="Continue with Google"
             />
-          </div>
-        </section>
-
-        {/* Live Environment Readiness Status */}
-        <section className="rounded-3xl border border-white/10 bg-[#09090b]/90 p-4">
-          <h2 className="font-display text-sm font-semibold text-white">
-            Backend Connection Status
-          </h2>
-          <p className="mt-1 text-xs text-slate-400">
-            Add your credentials in <code className="text-cyan-300">.env.local</code> and run{" "}
-            <code className="text-cyan-300">supabase/schema.sql</code> to activate live authentication, database sync, and media uploads.
-          </p>
-
-          <div className="mt-3 space-y-2">
-            <div className="flex items-center justify-between rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-2.5">
-              <div className="flex items-center gap-2.5">
-                <Database className="h-4 w-4 text-emerald-300" />
-                <div>
-                  <p className="text-xs font-medium text-white">
-                    Supabase DB &amp; Google Auth
-                  </p>
-                  <p className="text-[11px] text-slate-400">
-                    NEXT_PUBLIC_SUPABASE_URL &amp; ANON_KEY
-                  </p>
-                </div>
-              </div>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
-                  isConfigured
-                    ? "bg-emerald-400/15 text-emerald-300"
-                    : "bg-amber-400/15 text-amber-200"
-                }`}
-              >
-                {isConfigured ? "Connected" : "Pending"}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-2.5">
-              <div className="flex items-center gap-2.5">
-                <HardDrive className="h-4 w-4 text-cyan-300" />
-                <div>
-                  <p className="text-xs font-medium text-white">
-                    Cloudflare R2 Storage
-                  </p>
-                  <p className="text-[11px] text-slate-400">
-                    R2_ACCOUNT_ID, KEYS, BUCKET &amp; PUBLIC_URL
-                  </p>
-                </div>
-              </div>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
-                  isR2Ready
-                    ? "bg-emerald-400/15 text-emerald-300"
-                    : "bg-amber-400/15 text-amber-200"
-                }`}
-              >
-                {isR2Ready ? "Connected" : "Pending"}
-              </span>
-            </div>
           </div>
         </section>
       </div>

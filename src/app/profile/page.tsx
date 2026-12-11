@@ -31,7 +31,6 @@ async function ProfileContent({
         profile={viewer.profile}
         email={viewer.email}
         isConfigured={viewer.isConfigured}
-        isR2Ready={viewer.isR2Ready}
         myPosts={myPosts}
         savedPosts={savedPosts}
         authError={params.authError ?? null}
