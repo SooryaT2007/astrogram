@@ -1,5 +1,6 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isR2Configured, isSupabaseConfigured } from "@/lib/env";
+import { ensureProfileExists } from "@/lib/ensure-profile";
 import {
   DEMO_COMMENTS,
   DEMO_COMMUNITY_POSTS,
@@ -59,11 +60,7 @@ export async function getViewerContext(): Promise<ViewerContext> {
     };
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .maybeSingle();
+  const profile = await ensureProfileExists(supabase, user);
 
   const resolvedProfile: AstroProfile = profile ?? {
     id: user.id,
@@ -141,7 +138,7 @@ export async function getFeedPosts(options: {
       comments_count,
       is_pinned,
       created_at,
-      author:profiles!posts_author_id_fkey (
+      author:profiles (
         id,
         username,
         full_name,
@@ -236,7 +233,7 @@ export async function getCommentsForPost(postId: string): Promise<AstroComment[]
       author_id,
       body,
       created_at,
-      author:profiles!post_comments_author_id_fkey (
+      author:profiles (
         id,
         username,
         full_name,

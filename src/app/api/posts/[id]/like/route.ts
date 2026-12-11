@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { ensureProfileExists } from "@/lib/ensure-profile";
 import { isSupabaseConfigured } from "@/lib/env";
 
 export async function POST(
@@ -23,6 +24,8 @@ export async function POST(
   if (!user) {
     return NextResponse.json({ error: "Sign in to react to posts." }, { status: 401 });
   }
+
+  await ensureProfileExists(supabase, user);
 
   const { data: existing } = await supabase
     .from("post_likes")

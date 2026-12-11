@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCommentsForPost } from "@/lib/astrospace-data";
+import { ensureProfileExists } from "@/lib/ensure-profile";
 import { isSupabaseConfigured } from "@/lib/env";
 
 export async function GET(
@@ -52,6 +53,8 @@ export async function POST(
     );
   }
 
+  await ensureProfileExists(supabase, user);
+
   const { data, error } = await supabase
     .from("post_comments")
     .insert({
@@ -66,7 +69,7 @@ export async function POST(
       author_id,
       body,
       created_at,
-      author:profiles!post_comments_author_id_fkey (
+      author:profiles (
         id,
         username,
         full_name,

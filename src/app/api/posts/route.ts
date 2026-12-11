@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getFeedPosts } from "@/lib/astrospace-data";
+import { ensureProfileExists } from "@/lib/ensure-profile";
 import { isSupabaseConfigured } from "@/lib/env";
 import type { FeedType } from "@/types/astrospace";
 
@@ -75,17 +76,13 @@ export async function POST(request: Request) {
     );
   }
 
+  const ensuredProfile = await ensureProfileExists(supabase, user);
+
   const requestedFeed: FeedType =
     payload.feedType === "trending" ? "trending" : "community";
 
   if (requestedFeed === "trending") {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    if (profile?.role !== "admin") {
+    if (ensuredProfile?.role !== "admin") {
       return NextResponse.json(
         { error: "Only Astrospace admins can publish to the Trending tab." },
         { status: 403 }
@@ -133,7 +130,7 @@ export async function POST(request: Request) {
       comments_count,
       is_pinned,
       created_at,
-      author:profiles!posts_author_id_fkey (
+      author:profiles (
         id,
         username,
         full_name,

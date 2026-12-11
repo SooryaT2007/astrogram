@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { ensureProfileExists } from "@/lib/ensure-profile";
 import { isSupabaseConfigured } from "@/lib/env";
 
 export async function PATCH(request: Request) {
@@ -59,6 +60,8 @@ export async function PATCH(request: Request) {
     body.bortle_class <= 9
       ? body.bortle_class
       : null;
+
+  await ensureProfileExists(supabase, user);
 
   const updates = {
     full_name: body.full_name?.trim().slice(0, 60) ?? undefined,

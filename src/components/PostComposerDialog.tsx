@@ -98,38 +98,61 @@ export function PostComposerDialog({
         }
 
         setStatusText("Requesting Cloudflare R2 upload ticket...");
-        const presignRes = await fetch("/api/upload/presign", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contentType: file.type,
-            fileSize: file.size,
-          }),
-        });
+        let directUploaded = false;
 
-        const presignData = await presignRes.json();
-        if (!presignRes.ok) {
-          throw new Error(presignData.error ?? "Failed to sign R2 upload.");
+        try {
+          const presignRes = await fetch("/api/upload/presign", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contentType: file.type,
+              fileSize: file.size,
+            }),
+          });
+
+          if (presignRes.ok) {
+            const presignData = await presignRes.json();
+            setStatusText("Beaming media to Cloudflare R2...");
+            const uploadRes = await fetch(presignData.uploadUrl, {
+              method: "PUT",
+              headers: {
+                "Content-Type": file.type,
+              },
+              body: file,
+            });
+
+            if (uploadRes.ok) {
+              mediaUrl = presignData.publicUrl;
+              mediaKey = presignData.objectKey;
+              mediaType = presignData.mediaType;
+              directUploaded = true;
+            }
+          }
+        } catch {
+          // Fall back to server-side R2 upload if direct CORS preflight is blocked
         }
 
-        setStatusText("Beaming media to Cloudflare R2...");
-        const uploadRes = await fetch(presignData.uploadUrl, {
-          method: "PUT",
-          headers: {
-            "Content-Type": file.type,
-          },
-          body: file,
-        });
+        if (!directUploaded) {
+          setStatusText("Relaying media via Astrospace server to R2...");
+          const formData = new FormData();
+          formData.append("file", file);
 
-        if (!uploadRes.ok) {
-          throw new Error(
-            "R2 upload failed. Check your R2 bucket CORS policy allows PUT from this origin."
-          );
+          const relayRes = await fetch("/api/upload", {
+            method: "POST",
+            body: formData,
+          });
+          const relayData = await relayRes.json();
+          if (!relayRes.ok) {
+            throw new Error(
+              relayData.error ??
+                "R2 upload failed. Check your R2 credentials and bucket CORS policy."
+            );
+          }
+
+          mediaUrl = relayData.publicUrl;
+          mediaKey = relayData.objectKey;
+          mediaType = relayData.mediaType;
         }
-
-        mediaUrl = presignData.publicUrl;
-        mediaKey = presignData.objectKey;
-        mediaType = presignData.mediaType;
       }
 
       setStatusText("Saving post telemetry to Supabase...");

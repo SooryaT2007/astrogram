@@ -1,4 +1,8 @@
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { isR2Configured } from "./env";
 
@@ -35,10 +39,16 @@ function getR2Client(): S3Client {
       accessKeyId,
       secretAccessKey,
     },
+    // Prevent AWS SDK v3 from injecting CRC32 checksum query params that R2 rejects on browser PUTs
+    requestChecksumCalculation: "WHEN_REQUIRED",
+    responseChecksumValidation: "WHEN_REQUIRED",
   });
 }
 
-export function validateMediaUpload(contentType: string, fileSize: number): {
+export function validateMediaUpload(
+  contentType: string,
+  fileSize: number
+): {
   valid: boolean;
   mediaType?: "image" | "video";
   extension?: string;
@@ -68,7 +78,8 @@ export function validateMediaUpload(contentType: string, fileSize: number): {
 
   return {
     valid: false,
-    error: "Unsupported file format. Use JPG, PNG, WebP, AVIF, GIF, MP4, MOV, or WebM.",
+    error:
+      "Unsupported file format. Use JPG, PNG, WebP, AVIF, GIF, MP4, MOV, or WebM.",
   };
 }
 
@@ -95,7 +106,6 @@ export async function createR2PresignedUpload(params: {
     Bucket: bucket,
     Key: objectKey,
     ContentType: params.contentType,
-    ContentLength: params.fileSize,
   });
 
   const uploadUrl = await getSignedUrl(client, command, { expiresIn: 300 });
@@ -105,6 +115,41 @@ export async function createR2PresignedUpload(params: {
     uploadUrl,
     objectKey,
     publicUrl,
+    mediaType: validation.mediaType,
+  };
+}
+
+export async function uploadBufferToR2(params: {
+  userId: string;
+  contentType: string;
+  body: Buffer;
+}) {
+  if (!isR2Configured()) {
+    throw new Error("Cloudflare R2 environment variables are missing.");
+  }
+
+  const validation = validateMediaUpload(params.contentType, params.body.byteLength);
+  if (!validation.valid || !validation.extension || !validation.mediaType) {
+    throw new Error(validation.error ?? "Invalid file upload.");
+  }
+
+  const bucket = process.env.R2_BUCKET_NAME!;
+  const publicBase = process.env.R2_PUBLIC_URL!.replace(/\/+$/, "");
+  const objectKey = `uploads/${params.userId}/${Date.now()}-${crypto.randomUUID()}.${validation.extension}`;
+
+  const client = getR2Client();
+  await client.send(
+    new PutObjectCommand({
+      Bucket: bucket,
+      Key: objectKey,
+      ContentType: params.contentType,
+      Body: params.body,
+    })
+  );
+
+  return {
+    objectKey,
+    publicUrl: `${publicBase}/${objectKey}`,
     mediaType: validation.mediaType,
   };
 }
