@@ -245,7 +245,7 @@ export function FeedExperience({
 
       {/* Floating Cosmic Compose FAB (Mobile thumb zone) */}
       {canCompose && (
-        <div className="pointer-events-none fixed bottom-24 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 justify-end px-4">
+        <div className="pointer-events-none fixed bottom-24 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 justify-end px-4 transition-[bottom] duration-300 ease-out group-data-[dock-hidden=true]/shell:bottom-6">
           <button
             type="button"
             onClick={handleComposeClick}

@@ -79,7 +79,7 @@ export function PostComposerDialog({
 
     if (!isConfigured) {
       setErrorMsg(
-        "Preview Mode active: add your Supabase and R2 keys in .env.local to publish live posts."
+        "Connect Supabase and Cloudflare R2 in .env.local to publish live posts."
       );
       return;
     }

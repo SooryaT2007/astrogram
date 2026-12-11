@@ -167,7 +167,7 @@ export function ProfileView({
           </h2>
           <p className="mt-1 text-xs text-slate-400">
             Add your credentials in <code className="text-cyan-300">.env.local</code> and run{" "}
-            <code className="text-cyan-300">supabase/schema.sql</code> to switch from Preview Mode to live production.
+            <code className="text-cyan-300">supabase/schema.sql</code> to activate live authentication, database sync, and media uploads.
           </p>
 
           <div className="mt-3 space-y-2">

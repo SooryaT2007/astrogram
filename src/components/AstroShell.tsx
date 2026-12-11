@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Flame, Orbit, Sparkles, User } from "lucide-react";
@@ -36,15 +37,40 @@ const NAV_ITEMS = [
 export function AstroShell({
   children,
   profile,
-  isConfigured,
-  isR2Ready,
 }: AstroShellProps) {
   const pathname = usePathname();
+  const [isDockVisible, setIsDockVisible] = useState(true);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    lastScrollY.current = window.scrollY;
+
+    const handleScroll = () => {
+      const currentY = Math.max(0, window.scrollY);
+      const delta = currentY - lastScrollY.current;
+
+      if (currentY <= 24) {
+        setIsDockVisible(true);
+      } else if (delta > 8) {
+        setIsDockVisible(false);
+      } else if (delta < -6) {
+        setIsDockVisible(true);
+      }
+
+      lastScrollY.current = currentY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col border-x border-white/[0.08] bg-black/75 shadow-[0_0_90px_rgba(255,255,255,0.04)] backdrop-blur-sm">
+    <div
+      data-dock-hidden={!isDockVisible}
+      className="group/shell mx-auto flex min-h-dvh w-full max-w-[480px] flex-col border-x border-white/[0.08] bg-black/45 shadow-[0_0_90px_rgba(0,0,0,0.85)]"
+    >
       {/* Top Cosmic Glass Header */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-black/88 px-4 py-3 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-black/75 px-4 py-3 backdrop-blur-xl">
         <div className="flex items-center justify-between gap-3">
           <Link href="/" className="group flex items-center gap-2.5">
             <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-white via-cyan-300 to-zinc-600 p-[1px] shadow-[0_0_24px_rgba(255,255,255,0.12)]">
@@ -63,15 +89,7 @@ export function AstroShell({
           </Link>
 
           <div className="flex items-center gap-2">
-            {!isConfigured || !isR2Ready ? (
-              <Link
-                href="/profile"
-                className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-[11px] font-medium text-amber-200 transition hover:bg-amber-400/20"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
-                Preview Mode
-              </Link>
-            ) : profile ? (
+            {profile ? (
               <Link
                 href="/profile"
                 className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 py-1 pl-1 pr-2.5 text-xs font-medium text-slate-200 transition hover:bg-white/10"
@@ -106,10 +124,14 @@ export function AstroShell({
       {/* Main Mobile Scroll Viewport */}
       <main className="flex-1 pb-28">{children}</main>
 
-      {/* Sticky Bottom 3-Tab Navigation Dock */}
+      {/* Sticky Bottom 3-Tab Navigation Dock (hides on scroll down, returns on scroll up) */}
       <nav
         aria-label="Primary navigation"
-        className="pb-safe fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-t border-white/[0.08] bg-black/90 px-3 pt-2 backdrop-blur-2xl"
+        className={`pb-safe fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-t border-white/[0.1] bg-black/88 px-3 pt-2 backdrop-blur-2xl transition-all duration-300 ease-out ${
+          isDockVisible
+            ? "translate-y-0 opacity-100"
+            : "pointer-events-none translate-y-full opacity-0"
+        }`}
       >
         <div className="grid grid-cols-3 gap-1.5">
           {NAV_ITEMS.map((item) => {

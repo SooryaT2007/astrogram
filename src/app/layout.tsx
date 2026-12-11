@@ -56,7 +56,15 @@ export default function RootLayout({
       <body className="cosmic-canvas relative min-h-dvh text-slate-100 selection:bg-cyan-400/30 selection:text-cyan-100">
         <div
           aria-hidden="true"
-          className="starfield-layer starfield-twinkle pointer-events-none fixed inset-0 z-0"
+          className="cosmic-gif-backdrop pointer-events-none fixed inset-0 z-0 opacity-60"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-black/70 via-black/55 to-black/85"
+        />
+        <div
+          aria-hidden="true"
+          className="starfield-layer starfield-twinkle pointer-events-none fixed inset-0 z-0 opacity-60"
         />
         <div className="relative z-10 min-h-dvh">{children}</div>
       </body>

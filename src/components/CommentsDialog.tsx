@@ -61,15 +61,15 @@ export function CommentsDialog({
 
     if (!isConfigured) {
       const localComment: AstroComment = {
-        id: `preview-${Date.now()}`,
+        id: `local-${Date.now()}`,
         post_id: post.id,
-        author_id: "preview-user",
+        author_id: "guest-user",
         body: text.trim(),
         created_at: new Date().toISOString(),
         author: {
-          id: "preview-user",
-          username: "you_preview",
-          full_name: "Preview Explorer",
+          id: "guest-user",
+          username: "stargazer",
+          full_name: "Guest Explorer",
           avatar_url: null,
           role: "member",
         },
