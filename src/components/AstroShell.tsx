@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flame, Orbit, Sparkles, User } from "lucide-react";
+import { Flame, Orbit, User } from "lucide-react";
 import type { AstroProfile } from "@/types/astrospace";
 
 interface AstroShellProps {
@@ -15,21 +15,24 @@ interface AstroShellProps {
 
 const NAV_ITEMS = [
   {
-    href: "/trending",
-    label: "Trending",
-    icon: Flame,
-    match: (path: string) => path.startsWith("/trending"),
-  },
-  {
     href: "/community",
     label: "Community",
     icon: Orbit,
+    featured: false,
     match: (path: string) => path.startsWith("/community"),
+  },
+  {
+    href: "/trending",
+    label: "Trending",
+    icon: Flame,
+    featured: true,
+    match: (path: string) => path.startsWith("/trending"),
   },
   {
     href: "/profile",
     label: "My Profile",
     icon: User,
+    featured: false,
     match: (path: string) => path.startsWith("/profile"),
   },
 ];
@@ -73,10 +76,12 @@ export function AstroShell({
       <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-black/75 px-4 py-3 backdrop-blur-xl">
         <div className="flex items-center justify-between gap-3">
           <Link href="/" className="group flex items-center gap-2.5">
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-white via-cyan-300 to-zinc-600 p-[1px] shadow-[0_0_24px_rgba(255,255,255,0.12)]">
-              <div className="flex h-full w-full items-center justify-center rounded-[11px] bg-black">
-                <Sparkles className="h-4 w-4 text-cyan-300 transition-transform duration-300 group-hover:rotate-12" />
-              </div>
+            <div className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-black shadow-[0_0_24px_rgba(255,255,255,0.08)]">
+              <img
+                src="/logo.png"
+                alt="Astrospace logo"
+                className="h-7 w-7 object-contain transition-transform duration-300 group-hover:scale-105"
+              />
             </div>
             <div>
               <span className="font-display block text-base font-bold tracking-tight text-white">
@@ -133,10 +138,39 @@ export function AstroShell({
             : "pointer-events-none translate-y-full opacity-0"
         }`}
       >
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-3 items-center gap-2">
           {NAV_ITEMS.map((item) => {
             const active = item.match(pathname);
             const Icon = item.icon;
+            if (item.featured) {
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`relative -mt-1 flex min-h-13 flex-col items-center justify-center gap-1 rounded-2xl border px-2 py-1.5 text-[11px] font-bold tracking-wide transition-all active:scale-95 ${
+                    active
+                      ? "border-cyan-300/80 bg-gradient-to-b from-white/25 via-cyan-400/20 to-cyan-500/15 text-white shadow-[0_0_28px_rgba(34,211,238,0.32)]"
+                      : "border-cyan-400/35 bg-gradient-to-b from-white/[0.12] to-cyan-400/[0.08] text-cyan-100 shadow-[0_0_20px_rgba(34,211,238,0.14)] hover:border-cyan-300/60 hover:text-white"
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`absolute top-0 h-0.5 w-10 rounded-full transition-opacity ${
+                      active
+                        ? "bg-gradient-to-r from-white via-cyan-300 to-white opacity-100"
+                        : "bg-cyan-400/70 opacity-80"
+                    }`}
+                  />
+                  <Icon
+                    className={`h-5 w-5 transition-transform ${
+                      active ? "scale-110 text-cyan-300" : "text-cyan-300"
+                    }`}
+                  />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            }
+
             return (
               <Link
                 key={item.href}

@@ -118,6 +118,15 @@ export async function getFeedPosts(options: {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return [];
 
+  let adminIds: string[] = [];
+  if (options.feedType === "community" || options.feedType === "trending") {
+    const { data: adminRows } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("role", "admin");
+    adminIds = (adminRows ?? []).map((row) => row.id);
+  }
+
   let query = supabase
     .from("posts")
     .select("*")
@@ -125,8 +134,19 @@ export async function getFeedPosts(options: {
     .order("created_at", { ascending: false })
     .limit(40);
 
-  if (options.feedType === "community" || options.feedType === "trending") {
-    query = query.eq("feed_type", options.feedType);
+  if (options.feedType === "trending") {
+    if (adminIds.length > 0) {
+      query = query.or(
+        `feed_type.eq.trending,author_id.in.(${adminIds.join(",")})`
+      );
+    } else {
+      query = query.eq("feed_type", "trending");
+    }
+  } else if (options.feedType === "community") {
+    query = query.eq("feed_type", "community");
+    if (adminIds.length > 0) {
+      query = query.not("author_id", "in", `(${adminIds.join(",")})`);
+    }
   } else if (options.feedType === "mine" && options.viewerId) {
     query = query.eq("author_id", options.viewerId);
   } else if (options.feedType === "saved" && options.viewerId) {
@@ -185,10 +205,11 @@ export async function getFeedPosts(options: {
     bookmarkedSet = new Set((bookmarks ?? []).map((b) => b.post_id));
   }
 
-  return rows.map((row) => {
+  const mappedPosts = rows.map((row) => {
     const authorRecord = profileMap.get(row.author_id);
     return {
       ...row,
+      feed_type: authorRecord?.role === "admin" ? "trending" : row.feed_type,
       author: authorRecord ?? {
         id: row.author_id,
         username: "explorer",
@@ -201,6 +222,11 @@ export async function getFeedPosts(options: {
       viewer_has_bookmarked: bookmarkedSet.has(row.id),
     } as AstroPost;
   });
+
+  if (options.feedType === "community") {
+    return mappedPosts.filter((post) => post.author.role !== "admin");
+  }
+  return mappedPosts;
 }
 
 export async function getCommentsForPost(postId: string): Promise<AstroComment[]> {

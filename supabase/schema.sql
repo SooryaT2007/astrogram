@@ -315,3 +315,5 @@ on conflict (id) do nothing;
 
 -- To promote your account to Admin (so you can publish to the Trending tab):
 -- update public.profiles set role = 'admin' where id = '<YOUR_USER_UUID>';
+-- To move any previously uploaded admin posts into Trending:
+-- update public.posts p set feed_type = 'trending' from public.profiles pr where p.author_id = pr.id and pr.role = 'admin';

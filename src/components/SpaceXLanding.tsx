@@ -11,7 +11,6 @@ import {
   Pause,
   Play,
   ShieldCheck,
-  Sparkles,
   Telescope,
   User,
 } from "lucide-react";
@@ -58,8 +57,12 @@ export function SpaceXLanding({ profile, isConfigured }: SpaceXLandingProps) {
             href="/"
             className="font-display flex items-center gap-3 text-sm font-bold tracking-[0.28em] text-white uppercase sm:text-base"
           >
-            <span className="flex h-7 w-7 items-center justify-center border border-white/40 bg-black">
-              <Sparkles className="h-3.5 w-3.5 text-white" />
+            <span className="flex h-8 w-8 items-center justify-center overflow-hidden border border-white/25 bg-black">
+              <img
+                src="/logo.png"
+                alt="Astrospace logo"
+                className="h-6 w-6 object-contain"
+              />
             </span>
             ASTROSPACE
           </Link>
