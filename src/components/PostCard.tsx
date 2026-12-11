@@ -61,7 +61,7 @@ export function PostCard({
 
   const handleShare = async () => {
     const shareUrl = `${window.location.origin}${
-      post.feed_type === "trending" ? "/trending" : "/"
+      post.feed_type === "trending" ? "/trending" : "/community"
     }#post-${post.id}`;
     if (navigator.share) {
       try {

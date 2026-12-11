@@ -13,7 +13,7 @@ interface GoogleSignInButtonProps {
 }
 
 export function GoogleSignInButton({
-  nextPath = "/",
+  nextPath = "/community",
   isConfigured,
   label = "Continue with Google",
   className = "",

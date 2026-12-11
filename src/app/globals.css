@@ -95,6 +95,27 @@ body {
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes spacex-entry-reveal {
+      from {
+        opacity: 0.25;
+        transform: translate3d(0, 22px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .spacex-reveal {
+      animation: spacex-entry-reveal auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
 /* Native <dialog> modal scroll containment & top-layer styling */
 dialog:modal {
   overscroll-behavior: contain;

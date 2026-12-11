@@ -1,37 +1,25 @@
 import { Suspense } from "react";
-import { AstroShell } from "@/components/AstroShell";
-import { CosmicSkeleton } from "@/components/CosmicSkeleton";
-import { FeedExperience } from "@/components/FeedExperience";
-import { getFeedPosts, getViewerContext } from "@/lib/astrospace-data";
+import { SpaceXLanding } from "@/components/SpaceXLanding";
+import { getViewerContext } from "@/lib/astrospace-data";
 
-async function CommunityContent() {
+async function LandingContent() {
   const viewer = await getViewerContext();
-  const posts = await getFeedPosts({
-    feedType: "community",
-    viewerId: viewer.userId,
-  });
-
   return (
-    <AstroShell
+    <SpaceXLanding
       profile={viewer.profile}
       isConfigured={viewer.isConfigured}
-      isR2Ready={viewer.isR2Ready}
-    >
-      <FeedExperience
-        feedType="community"
-        initialPosts={posts}
-        profile={viewer.profile}
-        isConfigured={viewer.isConfigured}
-        isR2Ready={viewer.isR2Ready}
-      />
-    </AstroShell>
+    />
   );
 }
 
-export default function CommunityPage() {
+function LandingFallback() {
+  return <div className="min-h-dvh w-full bg-black" />;
+}
+
+export default function HomePage() {
   return (
-    <Suspense fallback={<CosmicSkeleton />}>
-      <CommunityContent />
+    <Suspense fallback={<LandingFallback />}>
+      <LandingContent />
     </Suspense>
   );
 }

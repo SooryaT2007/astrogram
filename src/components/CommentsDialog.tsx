@@ -175,7 +175,7 @@ export function CommentsDialog({
             </p>
             <GoogleSignInButton
               isConfigured={isConfigured}
-              nextPath="/"
+              nextPath="/community"
               label="Sign in with Google"
             />
           </div>

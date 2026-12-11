@@ -15,10 +15,10 @@ interface AstroShellProps {
 
 const NAV_ITEMS = [
   {
-    href: "/",
+    href: "/community",
     label: "Community",
     icon: Orbit,
-    match: (path: string) => path === "/",
+    match: (path: string) => path.startsWith("/community"),
   },
   {
     href: "/trending",

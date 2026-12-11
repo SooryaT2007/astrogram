@@ -318,7 +318,7 @@ export function FeedExperience({
         <div className="space-y-4">
           <GoogleSignInButton
             isConfigured={isConfigured}
-            nextPath={feedType === "trending" ? "/trending" : "/"}
+            nextPath={feedType === "trending" ? "/trending" : "/community"}
           />
           <p className="text-center text-[11px] text-slate-400">
             Powered by Supabase Google OAuth · Media stored on Cloudflare R2
