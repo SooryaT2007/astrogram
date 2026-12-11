@@ -71,43 +71,35 @@ export async function POST(request: Request) {
   const caption = payload.caption?.trim() ?? "";
   if (!caption || caption.length > 2000) {
     return NextResponse.json(
-      { error: "Caption must be between 1 and 2000 characters." },
+      { error: "Description must be between 1 and 2000 characters." },
       { status: 400 }
     );
   }
 
   const ensuredProfile = await ensureProfileExists(supabase, user);
 
-  const requestedFeed: FeedType =
-    payload.feedType === "trending" ? "trending" : "community";
+  // Route all admin posts to Trending and member posts to Community
+  const resolvedFeed: FeedType =
+    ensuredProfile?.role === "admin" ? "trending" : "community";
 
-  if (requestedFeed === "trending") {
-    if (ensuredProfile?.role !== "admin") {
-      return NextResponse.json(
-        { error: "Only Astrospace admins can publish to the Trending tab." },
-        { status: 403 }
-      );
-    }
+  if (payload.feedType === "trending" && resolvedFeed !== "trending") {
+    return NextResponse.json(
+      { error: "Only Astrospace admins can publish to the Trending tab." },
+      { status: 403 }
+    );
   }
-
-  const bortle =
-    typeof payload.bortleClass === "number" &&
-    payload.bortleClass >= 1 &&
-    payload.bortleClass <= 9
-      ? payload.bortleClass
-      : null;
 
   const { data: created, error } = await supabase
     .from("posts")
     .insert({
       author_id: user.id,
-      feed_type: requestedFeed,
+      feed_type: resolvedFeed,
       title: payload.title?.trim() || null,
       caption,
       category: payload.category?.trim() || "Deep Sky",
       target_object: payload.targetObject?.trim() || null,
       equipment: payload.equipment?.trim() || null,
-      bortle_class: bortle,
+      bortle_class: null,
       media_url: payload.mediaUrl || null,
       media_key: payload.mediaKey || null,
       media_type: payload.mediaType || null,

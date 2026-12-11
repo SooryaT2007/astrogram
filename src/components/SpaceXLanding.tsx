@@ -70,16 +70,16 @@ export function SpaceXLanding({ profile, isConfigured }: SpaceXLandingProps) {
             className="hidden items-center gap-8 text-[11px] font-semibold tracking-[0.22em] text-zinc-300 uppercase md:flex"
           >
             <Link
-              href="/community"
-              className="transition-colors hover:text-white"
-            >
-              Community
-            </Link>
-            <Link
               href="/trending"
               className="transition-colors hover:text-white"
             >
               Trending
+            </Link>
+            <Link
+              href="/community"
+              className="transition-colors hover:text-white"
+            >
+              Community
             </Link>
             <Link
               href="/profile"
@@ -114,7 +114,7 @@ export function SpaceXLanding({ profile, isConfigured }: SpaceXLandingProps) {
             </button>
 
             <Link
-              href={profile ? "/community" : "/profile"}
+              href={profile ? "/trending" : "/profile"}
               className="border border-white bg-white px-4 py-2 text-[11px] font-bold tracking-[0.18em] text-black uppercase transition-colors hover:bg-transparent hover:text-white"
             >
               {profile ? "Open Feed" : "Sign In"}
@@ -165,18 +165,18 @@ export function SpaceXLanding({ profile, isConfigured }: SpaceXLandingProps) {
             {/* SpaceX Sharp Rectangular CTA Row */}
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Link
-                href="/community"
+                href="/trending"
                 className="group inline-flex min-h-12 items-center justify-center gap-3 border border-white bg-white px-7 py-3.5 text-xs font-bold tracking-[0.2em] text-black uppercase transition-colors duration-200 hover:bg-transparent hover:text-white"
               >
-                <span>Explore Community</span>
+                <span>Explore Trending</span>
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
 
               <Link
-                href="/trending"
+                href="/community"
                 className="group inline-flex min-h-12 items-center justify-center gap-3 border border-white/45 bg-black/55 px-7 py-3.5 text-xs font-bold tracking-[0.2em] text-white uppercase backdrop-blur-md transition-colors duration-200 hover:border-white hover:bg-white hover:text-black"
               >
-                <span>Trending Dispatches</span>
+                <span>Community Feed</span>
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
@@ -186,7 +186,7 @@ export function SpaceXLanding({ profile, isConfigured }: SpaceXLandingProps) {
               <div className="mt-5 max-w-sm">
                 <GoogleSignInButton
                   isConfigured={isConfigured}
-                  nextPath="/community"
+                  nextPath="/trending"
                   label="Continue with Google"
                   className="!rounded-none !border !border-white/25 !bg-black/75 !text-white !shadow-none backdrop-blur-md hover:!bg-white hover:!text-black"
                 />
@@ -402,16 +402,16 @@ export function SpaceXLanding({ profile, isConfigured }: SpaceXLandingProps) {
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
-              href="/community"
+              href="/trending"
               className="inline-flex min-h-12 items-center justify-center gap-2 border border-white bg-white px-8 py-3.5 text-xs font-bold tracking-[0.2em] text-black uppercase transition-colors hover:bg-transparent hover:text-white"
             >
-              Launch Community
+              Explore Trending
             </Link>
             <Link
-              href="/profile"
+              href="/community"
               className="inline-flex min-h-12 items-center justify-center gap-2 border border-white/40 bg-black/70 px-8 py-3.5 text-xs font-bold tracking-[0.2em] text-white uppercase backdrop-blur-md transition-colors hover:border-white hover:bg-white hover:text-black"
             >
-              {profile ? "Open Profile" : "Google Sign In"}
+              Community Feed
             </Link>
           </div>
         </div>

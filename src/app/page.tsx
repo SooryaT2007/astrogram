@@ -1,9 +1,14 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { SpaceXLanding } from "@/components/SpaceXLanding";
 import { getViewerContext } from "@/lib/astrospace-data";
 
 async function LandingContent() {
   const viewer = await getViewerContext();
+  if (viewer.userId) {
+    redirect("/trending");
+  }
+
   return (
     <SpaceXLanding
       profile={viewer.profile}

@@ -3,12 +3,7 @@
 import { useState } from "react";
 import { ImagePlus, Loader2, Sparkles, UploadCloud, X } from "lucide-react";
 import { ModalDialog } from "@/components/ModalDialog";
-import {
-  POST_CATEGORIES,
-  type AstroPost,
-  type FeedType,
-  type PostCategory,
-} from "@/types/astrospace";
+import type { AstroPost, FeedType } from "@/types/astrospace";
 
 interface PostComposerDialogProps {
   open: boolean;
@@ -16,7 +11,7 @@ interface PostComposerDialogProps {
   feedType: FeedType;
   isConfigured: boolean;
   isR2Ready: boolean;
-  defaultEquipment?: string;
+  isAdmin?: boolean;
   onCreated: (post: AstroPost) => void;
 }
 
@@ -26,17 +21,11 @@ export function PostComposerDialog({
   feedType,
   isConfigured,
   isR2Ready,
-  defaultEquipment = "",
+  isAdmin = false,
   onCreated,
 }: PostComposerDialogProps) {
   const [title, setTitle] = useState("");
-  const [caption, setCaption] = useState("");
-  const [category, setCategory] = useState<PostCategory>(
-    feedType === "trending" ? "Mission" : "Deep Sky"
-  );
-  const [targetObject, setTargetObject] = useState("");
-  const [equipment, setEquipment] = useState(defaultEquipment);
-  const [bortleClass, setBortleClass] = useState<string>("");
+  const [description, setDescription] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -60,9 +49,7 @@ export function PostComposerDialog({
 
   const resetForm = () => {
     setTitle("");
-    setCaption("");
-    setTargetObject("");
-    setBortleClass("");
+    setDescription("");
     clearMedia();
     setErrorMsg(null);
     setStatusText(null);
@@ -72,8 +59,13 @@ export function PostComposerDialog({
     e.preventDefault();
     setErrorMsg(null);
 
-    if (!caption.trim()) {
-      setErrorMsg("Write a brief observation note or caption before publishing.");
+    if (!title.trim()) {
+      setErrorMsg("Add a title before publishing.");
+      return;
+    }
+
+    if (!description.trim()) {
+      setErrorMsg("Add a description before publishing.");
       return;
     }
 
@@ -93,7 +85,7 @@ export function PostComposerDialog({
       if (file) {
         if (!isR2Ready) {
           throw new Error(
-            "Cloudflare R2 credentials are not set in .env.local yet. Remove the file or configure R2."
+            "Cloudflare R2 credentials are not configured yet."
           );
         }
 
@@ -112,7 +104,7 @@ export function PostComposerDialog({
 
           if (presignRes.ok) {
             const presignData = await presignRes.json();
-            setStatusText("Beaming media to Cloudflare R2...");
+            setStatusText("Uploading image to Cloudflare R2...");
             const uploadRes = await fetch(presignData.uploadUrl, {
               method: "PUT",
               headers: {
@@ -133,7 +125,7 @@ export function PostComposerDialog({
         }
 
         if (!directUploaded) {
-          setStatusText("Relaying media via Astrospace server to R2...");
+          setStatusText("Uploading image via server to Cloudflare R2...");
           const formData = new FormData();
           formData.append("file", file);
 
@@ -155,18 +147,16 @@ export function PostComposerDialog({
         }
       }
 
-      setStatusText("Saving post telemetry to Supabase...");
+      const targetFeed: FeedType = isAdmin ? "trending" : feedType;
+
+      setStatusText("Publishing post...");
       const postRes = await fetch("/api/posts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          feedType,
-          title: feedType === "trending" ? title : null,
-          caption,
-          category,
-          targetObject,
-          equipment,
-          bortleClass: bortleClass ? Number(bortleClass) : null,
+          feedType: targetFeed,
+          title: title.trim(),
+          caption: description.trim(),
           mediaUrl,
           mediaKey,
           mediaType,
@@ -194,79 +184,51 @@ export function PostComposerDialog({
       open={open}
       onClose={onClose}
       titleId="composer-dialog-title"
-      title={
-        feedType === "trending"
-          ? "Publish Trending Dispatch"
-          : "New Cosmic Capture"
-      }
+      title={isAdmin ? "New Trending Post" : "New Community Post"}
       subtitle={
-        feedType === "trending"
-          ? "Admin broadcast to the Trending tab"
-          : "Media uploads directly to Cloudflare R2"
+        isAdmin
+          ? "Publishes directly to Trending"
+          : "Share a title, description & image"
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {feedType === "trending" && (
-          <div>
-            <label
-              htmlFor="post-title"
-              className="mb-1.5 block text-xs font-medium text-slate-300"
-            >
-              Dispatch Headline
-            </label>
-            <input
-              id="post-title"
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. G4 Geomagnetic Storm Watch Tonight"
-              maxLength={120}
-              className="w-full rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none"
-            />
-          </div>
-        )}
-
         <div>
-          <span className="mb-1.5 block text-xs font-medium text-slate-300">
-            Category
-          </span>
-          <div className="flex flex-wrap gap-1.5">
-            {POST_CATEGORIES.map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => setCategory(item)}
-                className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
-                  category === item
-                    ? "bg-white text-black"
-                    : "border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
-                }`}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
+          <label
+            htmlFor="post-title"
+            className="mb-1.5 block text-xs font-medium text-slate-300"
+          >
+            Title
+          </label>
+          <input
+            id="post-title"
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="e.g. Andromeda Galaxy Core"
+            maxLength={120}
+            className="w-full rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none"
+          />
         </div>
 
         <div>
           <label
-            htmlFor="post-caption"
+            htmlFor="post-description"
             className="mb-1.5 block text-xs font-medium text-slate-300"
           >
-            Observation Notes
+            Description
           </label>
           <textarea
-            id="post-caption"
-            rows={3}
-            value={caption}
-            onChange={(e) => setCaption(e.target.value)}
-            placeholder="Share exposure details, seeing conditions, or cosmic insights..."
+            id="post-description"
+            rows={4}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Write your description..."
             maxLength={2000}
             className="w-full resize-none rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none"
           />
         </div>
 
-        {/* Media Picker */}
+        {/* Image / Media Picker */}
         <div>
           {previewUrl ? (
             <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-black">
@@ -286,23 +248,21 @@ export function PostComposerDialog({
               <button
                 type="button"
                 onClick={clearMedia}
-                aria-label="Remove media"
+                aria-label="Remove image"
                 className="absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white backdrop-blur-md hover:bg-black"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
           ) : (
-            <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-cyan-400/35 bg-cyan-400/[0.04] px-4 py-5 text-center transition hover:bg-cyan-400/[0.08]">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-cyan-400/15 text-cyan-300">
+            <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/25 bg-white/[0.03] px-4 py-5 text-center transition hover:bg-white/[0.06]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-cyan-300">
                 <ImagePlus className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-white">
-                  Attach Photo or Video
-                </p>
+                <p className="text-xs font-semibold text-white">Attach Image</p>
                 <p className="mt-0.5 text-[11px] text-slate-400">
-                  JPG, PNG, WebP, AVIF (25MB) or MP4/WebM (80MB) → Cloudflare R2
+                  JPG, PNG, WebP, AVIF, or GIF
                 </p>
               </div>
               <input
@@ -313,64 +273,6 @@ export function PostComposerDialog({
               />
             </label>
           )}
-        </div>
-
-        {/* Telemetry Metadata */}
-        <div className="grid grid-cols-2 gap-2.5">
-          <div>
-            <label
-              htmlFor="post-target"
-              className="mb-1 block text-[11px] font-medium text-slate-400"
-            >
-              Target Object
-            </label>
-            <input
-              id="post-target"
-              type="text"
-              value={targetObject}
-              onChange={(e) => setTargetObject(e.target.value)}
-              placeholder="M42 Orion"
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="post-bortle"
-              className="mb-1 block text-[11px] font-medium text-slate-400"
-            >
-              Bortle Scale (1–9)
-            </label>
-            <select
-              id="post-bortle"
-              value={bortleClass}
-              onChange={(e) => setBortleClass(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-[#09090b] px-3 py-2 text-xs text-white focus:border-cyan-400/60 focus:outline-none"
-            >
-              <option value="">Not specified</option>
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((b) => (
-                <option key={b} value={b}>
-                  Bortle {b}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label
-            htmlFor="post-equipment"
-            className="mb-1 block text-[11px] font-medium text-slate-400"
-          >
-            Optics / Exposure Rig
-          </label>
-          <input
-            id="post-equipment"
-            type="text"
-            value={equipment}
-            onChange={(e) => setEquipment(e.target.value)}
-            placeholder="RedCat 51 · ASI2600MC · 6h HaLRGB"
-            className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none"
-          />
         </div>
 
         {statusText && (
@@ -396,7 +298,7 @@ export function PostComposerDialog({
           ) : (
             <Sparkles className="h-4 w-4" />
           )}
-          <span>{submitting ? "Transmitting..." : "Launch Post"}</span>
+          <span>{submitting ? "Uploading..." : "Publish Post"}</span>
         </button>
       </form>
     </ModalDialog>

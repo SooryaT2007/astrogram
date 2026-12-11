@@ -142,9 +142,6 @@ export function PostCard({
         </div>
 
         <div className="flex items-center gap-1.5">
-          <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-medium tracking-wide text-slate-300">
-            {post.category}
-          </span>
           {canDelete && (
             <button
               type="button"

@@ -1,26 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import {
-  Flame,
-  Orbit,
-  Plus,
-  Radio,
-  ShieldCheck,
-  Sparkles,
-  Telescope,
-} from "lucide-react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Plus, ShieldCheck, Sparkles, Telescope } from "lucide-react";
 import { PostCard } from "@/components/PostCard";
 import { PostComposerDialog } from "@/components/PostComposerDialog";
 import { CommentsDialog } from "@/components/CommentsDialog";
 import { ModalDialog } from "@/components/ModalDialog";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
-import {
-  POST_CATEGORIES,
-  type AstroPost,
-  type AstroProfile,
-  type FeedType,
-} from "@/types/astrospace";
+import type { AstroPost, AstroProfile, FeedType } from "@/types/astrospace";
 
 interface FeedExperienceProps {
   feedType: FeedType;
@@ -37,21 +25,17 @@ export function FeedExperience({
   isConfigured,
   isR2Ready,
 }: FeedExperienceProps) {
+  const router = useRouter();
   const [posts, setPosts] = useState<AstroPost[]>(initialPosts);
-  const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [composerOpen, setComposerOpen] = useState(false);
   const [activeCommentPost, setActiveCommentPost] = useState<AstroPost | null>(null);
   const [lightboxPost, setLightboxPost] = useState<AstroPost | null>(null);
   const [authPromptOpen, setAuthPromptOpen] = useState(false);
 
   const isAdmin = profile?.role === "admin";
+  // Admins publish to Trending; members publish to Community
   const canCompose =
     feedType === "community" || (feedType === "trending" && isAdmin);
-
-  const filteredPosts = useMemo(() => {
-    if (selectedCategory === "All") return posts;
-    return posts.filter((post) => post.category === selectedCategory);
-  }, [posts, selectedCategory]);
 
   const handleComposeClick = () => {
     if (isConfigured && !profile) {
@@ -120,99 +104,30 @@ export function FeedExperience({
     );
   };
 
+  const handlePostCreated = (created: AstroPost) => {
+    if (created.feed_type !== feedType) {
+      router.push(created.feed_type === "trending" ? "/trending" : "/community");
+      router.refresh();
+      return;
+    }
+    setPosts((prev) => [created, ...prev]);
+  };
+
   return (
     <div className="space-y-4 px-3 pt-4">
-      {/* Tab Hero Banner */}
-      {feedType === "trending" ? (
-        <section className="relative overflow-hidden rounded-3xl border border-cyan-400/25 bg-gradient-to-br from-[#0c1015] via-[#070709] to-black p-4 shadow-[0_14px_40px_rgba(34,211,238,0.08)]">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-cyan-300 uppercase">
-                <Radio className="h-3 w-3 animate-pulse" />
-                Mission Control
-              </span>
-              <h1 className="font-display mt-2.5 text-xl font-bold tracking-tight text-white">
-                Trending Cosmic Dispatches
-              </h1>
-              <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                Curated by Astrospace Admins — live solar watches, JWST releases, and peak meteor events.
-              </p>
-            </div>
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.05] text-cyan-300">
-              <Flame className="h-5 w-5" />
-            </div>
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="font-mono-tech rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[10px] text-emerald-200">
-              Kp Index: 6.7 Watch
-            </span>
-            <span className="font-mono-tech rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[10px] text-zinc-200">
-              Official Admin Feed
-            </span>
-          </div>
-        </section>
-      ) : (
-        <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#0c0c0f] via-[#070709] to-black p-4">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[10px] font-semibold tracking-wider text-zinc-200 uppercase">
-                <Orbit className="h-3 w-3 text-cyan-300" />
-                Community Sky Log
-              </span>
-              <h1 className="font-display mt-2 text-xl font-bold tracking-tight text-white">
-                Explore Stargazer Captures
-              </h1>
-              <p className="mt-0.5 text-xs text-slate-400">
-                Deep-sky stacks, planetary seeing & telescope rigs shared by explorers.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleComposeClick}
-              className="flex h-11 shrink-0 items-center gap-1.5 rounded-2xl bg-gradient-to-r from-white to-cyan-200 px-3.5 text-xs font-bold text-black shadow-[0_6px_24px_rgba(255,255,255,0.16)] transition hover:brightness-110 active:scale-95"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Post</span>
-            </button>
-          </div>
-        </section>
-      )}
-
-      {/* Horizontal Category Filter Pills */}
-      <div className="no-scrollbar -mx-3 flex items-center gap-2 overflow-x-auto px-3 pb-1">
-        {["All", ...POST_CATEGORIES].map((cat) => {
-          const active = selectedCategory === cat;
-          return (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`min-h-9 shrink-0 rounded-full px-3.5 text-xs font-medium transition active:scale-95 ${
-                active
-                  ? "bg-white text-slate-950 shadow-[0_4px_16px_rgba(255,255,255,0.2)]"
-                  : "border border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/10"
-              }`}
-            >
-              {cat}
-            </button>
-          );
-        })}
-      </div>
-
       {/* Feed Cards */}
-      {filteredPosts.length === 0 ? (
+      {posts.length === 0 ? (
         <div className="rounded-3xl border border-white/10 bg-[#09090b]/80 px-6 py-12 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 text-cyan-300">
             <Telescope className="h-6 w-6" />
           </div>
           <h2 className="font-display mt-3 text-base font-semibold text-white">
-            No {selectedCategory !== "All" ? selectedCategory : ""} captures yet
+            No posts yet
           </h2>
           <p className="mt-1 text-xs text-slate-400">
             {canCompose
-              ? "Be the first explorer to beam an observation into this sector."
-              : "Check back soon for new official Mission Control dispatches."}
+              ? "Share the first post in this feed."
+              : "Check back soon for verified posts."}
           </p>
           {canCompose && (
             <button
@@ -221,13 +136,13 @@ export function FeedExperience({
               className="mt-4 inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-white to-cyan-200 px-4 py-2.5 text-xs font-bold text-black"
             >
               <Sparkles className="h-4 w-4" />
-              Upload Capture
+              Create Post
             </button>
           )}
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredPosts.map((post) => (
+          {posts.map((post) => (
             <PostCard
               key={post.id}
               post={post}
@@ -250,13 +165,11 @@ export function FeedExperience({
             type="button"
             onClick={handleComposeClick}
             aria-label={
-              feedType === "trending"
-                ? "Publish admin dispatch"
-                : "Upload new capture"
+              isAdmin ? "Publish trending post" : "Upload new post"
             }
             className="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-tr from-white via-cyan-100 to-cyan-300 text-black shadow-[0_12px_36px_rgba(255,255,255,0.22)] ring-2 ring-white/25 transition hover:scale-105 active:scale-95"
           >
-            {feedType === "trending" ? (
+            {isAdmin ? (
               <ShieldCheck className="h-6 w-6" />
             ) : (
               <Plus className="h-6 w-6" />
@@ -272,8 +185,8 @@ export function FeedExperience({
         feedType={feedType}
         isConfigured={isConfigured}
         isR2Ready={isR2Ready}
-        defaultEquipment={profile?.telescope ?? ""}
-        onCreated={(created) => setPosts((prev) => [created, ...prev])}
+        isAdmin={isAdmin}
+        onCreated={handlePostCreated}
       />
 
       {/* Comments Sheet Dialog */}
@@ -290,14 +203,13 @@ export function FeedExperience({
         open={Boolean(lightboxPost)}
         onClose={() => setLightboxPost(null)}
         titleId="lightbox-dialog-title"
-        title={lightboxPost?.target_object ?? lightboxPost?.title ?? "Deep Sky Frame"}
-        subtitle={lightboxPost?.equipment ?? undefined}
+        title={lightboxPost?.title ?? lightboxPost?.target_object ?? "Deep Sky Frame"}
       >
         {lightboxPost?.media_url && (
           <div className="space-y-3">
             <img
               src={lightboxPost.media_url}
-              alt={lightboxPost.target_object ?? "Cosmic capture"}
+              alt={lightboxPost.title ?? "Cosmic capture"}
               className="max-h-[68dvh] w-full rounded-2xl object-contain"
             />
             <p className="text-xs leading-relaxed text-slate-300">
@@ -313,16 +225,13 @@ export function FeedExperience({
         onClose={() => setAuthPromptOpen(false)}
         titleId="auth-prompt-title"
         title="Join Astrospace"
-        subtitle="Sign in with Google to upload captures, react, and sync your telescope profile."
+        subtitle="Sign in with Google to upload posts, react, and sync your profile."
       >
         <div className="space-y-4">
           <GoogleSignInButton
             isConfigured={isConfigured}
             nextPath={feedType === "trending" ? "/trending" : "/community"}
           />
-          <p className="text-center text-[11px] text-slate-400">
-            Powered by Supabase Google OAuth · Media stored on Cloudflare R2
-          </p>
         </div>
       </ModalDialog>
     </div>

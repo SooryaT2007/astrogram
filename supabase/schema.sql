@@ -297,5 +297,21 @@ create policy "Authors or admins can delete comments"
   on public.post_comments for delete
   using (auth.uid() = author_id or public.is_admin(auth.uid()));
 
+-- 7. Explicit Schema & Table Grants for Supabase API roles (RLS still enforces row ownership)
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.posts, public.post_likes, public.post_comments to anon, authenticated;
+grant select, insert, update, delete on public.profiles, public.posts, public.post_likes, public.post_bookmarks, public.post_comments to authenticated;
+grant execute on function public.is_admin(uuid) to anon, authenticated;
+
+-- Backfill profiles for any existing auth.users rows created before running schema.sql
+insert into public.profiles (id, username, full_name, avatar_url)
+select
+  u.id,
+  'stargazer_' || substr(replace(u.id::text, '-', ''), 1, 6),
+  coalesce(u.raw_user_meta_data ->> 'full_name', u.raw_user_meta_data ->> 'name', 'Cosmic Explorer'),
+  coalesce(u.raw_user_meta_data ->> 'avatar_url', u.raw_user_meta_data ->> 'picture')
+from auth.users u
+on conflict (id) do nothing;
+
 -- To promote your account to Admin (so you can publish to the Trending tab):
 -- update public.profiles set role = 'admin' where id = '<YOUR_USER_UUID>';
